@@ -1,0 +1,702 @@
+{
+  "generated_from": "data/2026-11-30",
+  "launch_at_utc": "2026-11-19T05:00",
+  "events": {
+    "GTA V release": "2013-09-17",
+    "VI confirmed": "2022-02-04",
+    "Trailer 1": "2023-12-05",
+    "Delay to May 26": "2025-05-02",
+    "Trailer 2": "2025-05-06",
+    "Delay to Nov 19": "2025-11-06",
+    "Launch": "2026-11-19"
+  },
+  "a_twitch": {
+    "first_sample": "2026-11-19T19:39",
+    "last_sample": "2026-11-29T23:55",
+    "first_sample_hours_after_unlock": 14.7,
+    "snapshots": 2935,
+    "truncated_snapshots": 414,
+    "truncated_from": "2026-11-19T19:39",
+    "truncated_to": "2026-11-21T06:00",
+    "truncated_pages": [
+      100
+    ],
+    "cap_lifted_check": {
+      "last_capped": {
+        "at": "2026-11-21T06:00",
+        "viewers": 644295,
+        "streams": 8350
+      },
+      "first_full": {
+        "at": "2026-11-21T06:01",
+        "viewers": 689494,
+        "streams": 57803,
+        "pages": 635
+      },
+      "capped_share_of_full_pct": 93.4
+    },
+    "gaps_over_6_min": [
+      {
+        "from": "2026-11-22T00:10",
+        "to": "2026-11-22T00:18"
+      },
+      {
+        "from": "2026-11-23T00:10",
+        "to": "2026-11-23T00:20"
+      },
+      {
+        "from": "2026-11-24T00:10",
+        "to": "2026-11-24T00:17"
+      },
+      {
+        "from": "2026-11-25T00:10",
+        "to": "2026-11-25T00:17"
+      },
+      {
+        "from": "2026-11-26T00:10",
+        "to": "2026-11-26T00:16"
+      },
+      {
+        "from": "2026-11-27T00:10",
+        "to": "2026-11-27T00:16"
+      }
+    ],
+    "extra_polls_under_2_min_apart": 5,
+    "peak_viewers": 2392628,
+    "peak_at": "2026-11-19T21:25",
+    "peak_hours_after_unlock": 16.4,
+    "peak_was_truncated": true,
+    "first_hour_mean_below_half_peak": "2026-11-20T02:00",
+    "daily_mean_viewers": {
+      "2026-11-19": 2229031,
+      "2026-11-20": 1111175,
+      "2026-11-21": 877273,
+      "2026-11-22": 825652,
+      "2026-11-23": 643933,
+      "2026-11-24": 535587,
+      "2026-11-25": 468499,
+      "2026-11-26": 400169,
+      "2026-11-27": 270558,
+      "2026-11-28": 259109,
+      "2026-11-29": 256227
+    },
+    "daily_mean_29_vs_20_pct": -76.9,
+    "decay_fit_days": [
+      "2026-11-22",
+      "2026-11-29"
+    ],
+    "decay_rate_per_day_pct": -16.3,
+    "decay_half_life_days": 3.9,
+    "rhythm_peak_hour_utc": 20,
+    "rhythm_peak_vs_mean": 1.58,
+    "rhythm_trough_hour_utc": 10,
+    "rhythm_trough_vs_mean": 0.51,
+    "rhythm_peak_to_trough": 3.1,
+    "hours_watched_lower_bound": 145194018,
+    "mean_viewers_all_samples": 595163,
+    "gtav_twitch_mean_viewers": 29654,
+    "gtav_twitch_peak_viewers": 66485
+  },
+  "b_languages": {
+    "window_days": [
+      "2026-11-19",
+      "2026-11-25"
+    ],
+    "twitch_window_starts": "2026-11-19T19:39",
+    "editions": 30,
+    "twitch_share_pct": {
+      "en": 41.9,
+      "es": 11.29,
+      "ru": 11.07,
+      "de": 10.19,
+      "fr": 7.87,
+      "pt": 6.39,
+      "it": 2.58,
+      "zh": 2.32,
+      "fa": 0.0,
+      "ja": 0.92,
+      "ar": 0.15,
+      "pl": 1.41
+    },
+    "wikipedia_share_pct": {
+      "en": 66.99,
+      "es": 2.83,
+      "ru": 5.69,
+      "de": 4.88,
+      "fr": 3.6,
+      "pt": 0.96,
+      "it": 2.84,
+      "zh": 2.26,
+      "fa": 1.83,
+      "ja": 1.79,
+      "ar": 1.47,
+      "pl": 1.02
+    },
+    "twitch_unmatched_share_pct": 0.12,
+    "twitch_unmatched_codes": [
+      "asl",
+      "ca",
+      "ms",
+      "other",
+      "sk",
+      "tl"
+    ],
+    "editions_without_twitch_tag": [
+      "fa",
+      "he"
+    ],
+    "twitch_codes_seen": 35,
+    "twitch_share_untruncated_only_max_diff_pp": 0.78,
+    "top12": [
+      "en",
+      "es",
+      "ru",
+      "de",
+      "fr",
+      "pt",
+      "it",
+      "zh",
+      "fa",
+      "ja",
+      "ar",
+      "pl"
+    ],
+    "twitch_viewer_hours_launch_week": 116844426,
+    "wikipedia_views_launch_week": 3894553
+  },
+  "c_steam": {
+    "first_reading": "2026-11-19T18:47",
+    "first_reading_hours_after_unlock": 13.8,
+    "zero_readings_dropped": 10,
+    "days": [
+      "2026-11-20",
+      "2026-11-29"
+    ],
+    "daily_peak": {
+      "gtav_combined": {
+        "2026-11-20": 189011,
+        "2026-11-21": 225089,
+        "2026-11-22": 239565,
+        "2026-11-23": 205709,
+        "2026-11-24": 206848,
+        "2026-11-25": 211074,
+        "2026-11-26": 211539,
+        "2026-11-27": 223923,
+        "2026-11-28": 238808,
+        "2026-11-29": 239149
+      },
+      "gtav": {
+        "2026-11-20": 83521,
+        "2026-11-21": 96574,
+        "2026-11-22": 101572,
+        "2026-11-23": 88509,
+        "2026-11-24": 85713,
+        "2026-11-25": 86854,
+        "2026-11-26": 85751,
+        "2026-11-27": 92387,
+        "2026-11-28": 92667,
+        "2026-11-29": 91857
+      },
+      "gtav_enhanced": {
+        "2026-11-20": 105504,
+        "2026-11-21": 128524,
+        "2026-11-22": 137993,
+        "2026-11-23": 117855,
+        "2026-11-24": 121912,
+        "2026-11-25": 124367,
+        "2026-11-26": 126179,
+        "2026-11-27": 131536,
+        "2026-11-28": 146543,
+        "2026-11-29": 147292
+      },
+      "rdr2": {
+        "2026-11-20": 48288,
+        "2026-11-21": 61789,
+        "2026-11-22": 69665,
+        "2026-11-23": 55786,
+        "2026-11-24": 62619,
+        "2026-11-25": 68569,
+        "2026-11-26": 73693,
+        "2026-11-27": 79682,
+        "2026-11-28": 97928,
+        "2026-11-29": 104869
+      },
+      "cs2": {
+        "2026-11-20": 1201500,
+        "2026-11-21": 1259590,
+        "2026-11-22": 1224909,
+        "2026-11-23": 1090684,
+        "2026-11-24": 1070714,
+        "2026-11-25": 1201701,
+        "2026-11-26": 1140188,
+        "2026-11-27": 1206781,
+        "2026-11-28": 1281718,
+        "2026-11-29": 1285021
+      },
+      "cp77": {
+        "2026-11-20": 80019,
+        "2026-11-21": 97287,
+        "2026-11-22": 101267,
+        "2026-11-23": 72754,
+        "2026-11-24": 69262,
+        "2026-11-25": 68448,
+        "2026-11-26": 67701,
+        "2026-11-27": 82244,
+        "2026-11-28": 101472,
+        "2026-11-29": 108986
+      },
+      "er": {
+        "2026-11-20": 26716,
+        "2026-11-21": 31340,
+        "2026-11-22": 32657,
+        "2026-11-23": 25471,
+        "2026-11-24": 25534,
+        "2026-11-25": 25613,
+        "2026-11-26": 25800,
+        "2026-11-27": 27357,
+        "2026-11-28": 32190,
+        "2026-11-29": 33403
+      },
+      "bg3": {
+        "2026-11-20": 38946,
+        "2026-11-21": 46798,
+        "2026-11-22": 52023,
+        "2026-11-23": 39174,
+        "2026-11-24": 39240,
+        "2026-11-25": 40608,
+        "2026-11-26": 40844,
+        "2026-11-27": 46449,
+        "2026-11-28": 52546,
+        "2026-11-29": 58411
+      }
+    },
+    "index_29_nov": {
+      "gtav_combined": 126.5,
+      "gtav": 110.0,
+      "gtav_enhanced": 139.6,
+      "rdr2": 217.2,
+      "cs2": 107.0,
+      "cp77": 136.2,
+      "er": 125.0,
+      "bg3": 150.0
+    },
+    "same_weekday_wow_pct": {
+      "gtav_combined": 8.1,
+      "gtav": -1.0,
+      "gtav_enhanced": 15.1,
+      "rdr2": 58.0,
+      "cs2": 2.4,
+      "cp77": 4.9,
+      "er": 2.5,
+      "bg3": 14.6
+    },
+    "controls": [
+      "cs2",
+      "cp77",
+      "er",
+      "bg3"
+    ],
+    "controls_wow_median_pct": 3.7,
+    "gtav_combined_minus_controls_pp": 4.4,
+    "rdr2_minus_controls_pp": 54.3,
+    "gtav_enhanced_share_of_daily_peaks_pct": 58.6,
+    "gtav_combined_peak_max": 239565
+  },
+  "d_wikipedia": {
+    "range": [
+      "2022-01-01",
+      "2026-11-29"
+    ],
+    "languages": [
+      "en",
+      "ru",
+      "de",
+      "fr",
+      "es"
+    ],
+    "first_day_with_views": {
+      "en": "2022-01-01",
+      "ru": "2022-02-04",
+      "de": "2022-08-15",
+      "fr": "2022-09-21",
+      "es": "2022-02-04"
+    },
+    "total_views": {
+      "en": 15171931,
+      "ru": 1937631,
+      "de": 1138289,
+      "fr": 1050142,
+      "es": 988470,
+      "it": 650803,
+      "zh": 492612,
+      "ja": 471954,
+      "fa": 454855,
+      "ar": 380320,
+      "pt": 368274,
+      "pl": 305877,
+      "tr": 222452,
+      "nl": 153500,
+      "fi": 150624,
+      "he": 105416,
+      "id": 101266,
+      "uk": 97617,
+      "ro": 85650,
+      "hu": 78436,
+      "sv": 75895,
+      "cs": 62764,
+      "el": 56539,
+      "vi": 50492,
+      "bg": 31009,
+      "no": 22016,
+      "da": 21999,
+      "th": 20983,
+      "ko": 5141,
+      "hi": 3470
+    },
+    "total_views_all_editions": 24756427,
+    "en_max_day": "2026-11-19",
+    "en_max_views": 750227,
+    "en_launch_vs_trailer1_day_x": 2.2,
+    "en_days_before_launch": {
+      "2026-11-15": 82149,
+      "2026-11-16": 106689,
+      "2026-11-17": 153037,
+      "2026-11-18": 519632
+    },
+    "en_median_daily_before_trailer1": 15,
+    "en_launch_week_views": 2608896,
+    "en_spikes_not_on_timeline": [
+      {
+        "day": "2026-08-28",
+        "views": 99406
+      },
+      {
+        "day": "2026-06-25",
+        "views": 73624
+      },
+      {
+        "day": "2026-10-15",
+        "views": 27318
+      }
+    ],
+    "events": {
+      "VI confirmed": {
+        "date": "2022-02-04",
+        "en": {
+          "on_day": 165,
+          "max_day_minus1_plus2": 165,
+          "max_day": "2022-02-04",
+          "median_28d_before": 4,
+          "max_vs_median_x": null
+        },
+        "ru": {
+          "on_day": 9,
+          "max_day_minus1_plus2": 44,
+          "max_day": "2022-02-06",
+          "median_28d_before": 0,
+          "max_vs_median_x": null
+        },
+        "de": {
+          "on_day": 0,
+          "max_day_minus1_plus2": 0,
+          "max_day": "2022-02-03",
+          "median_28d_before": 0,
+          "max_vs_median_x": null
+        },
+        "fr": {
+          "on_day": 0,
+          "max_day_minus1_plus2": 0,
+          "max_day": "2022-02-03",
+          "median_28d_before": 0,
+          "max_vs_median_x": null
+        },
+        "es": {
+          "on_day": 53,
+          "max_day_minus1_plus2": 53,
+          "max_day": "2022-02-04",
+          "median_28d_before": 0,
+          "max_vs_median_x": null
+        }
+      },
+      "Trailer 1": {
+        "date": "2023-12-05",
+        "en": {
+          "on_day": 341519,
+          "max_day_minus1_plus2": 341519,
+          "max_day": "2023-12-05",
+          "median_28d_before": 50,
+          "max_vs_median_x": null
+        },
+        "ru": {
+          "on_day": 22858,
+          "max_day_minus1_plus2": 22858,
+          "max_day": "2023-12-05",
+          "median_28d_before": 1,
+          "max_vs_median_x": null
+        },
+        "de": {
+          "on_day": 11535,
+          "max_day_minus1_plus2": 11535,
+          "max_day": "2023-12-05",
+          "median_28d_before": 408,
+          "max_vs_median_x": 28.2
+        },
+        "fr": {
+          "on_day": 11203,
+          "max_day_minus1_plus2": 11203,
+          "max_day": "2023-12-05",
+          "median_28d_before": 1,
+          "max_vs_median_x": null
+        },
+        "es": {
+          "on_day": 11844,
+          "max_day_minus1_plus2": 11844,
+          "max_day": "2023-12-05",
+          "median_28d_before": 18,
+          "max_vs_median_x": null
+        }
+      },
+      "Delay to May 26": {
+        "date": "2025-05-02",
+        "en": {
+          "on_day": 71796,
+          "max_day_minus1_plus2": 71796,
+          "max_day": "2025-05-02",
+          "median_28d_before": 9464,
+          "max_vs_median_x": 7.6
+        },
+        "ru": {
+          "on_day": 7346,
+          "max_day_minus1_plus2": 7346,
+          "max_day": "2025-05-02",
+          "median_28d_before": 1361,
+          "max_vs_median_x": 5.4
+        },
+        "de": {
+          "on_day": 3426,
+          "max_day_minus1_plus2": 3426,
+          "max_day": "2025-05-02",
+          "median_28d_before": 777,
+          "max_vs_median_x": 4.4
+        },
+        "fr": {
+          "on_day": 5446,
+          "max_day_minus1_plus2": 5446,
+          "max_day": "2025-05-02",
+          "median_28d_before": 766,
+          "max_vs_median_x": 7.1
+        },
+        "es": {
+          "on_day": 4119,
+          "max_day_minus1_plus2": 4119,
+          "max_day": "2025-05-02",
+          "median_28d_before": 856,
+          "max_vs_median_x": 4.8
+        }
+      },
+      "Trailer 2": {
+        "date": "2025-05-06",
+        "en": {
+          "on_day": 85823,
+          "max_day_minus1_plus2": 85823,
+          "max_day": "2025-05-06",
+          "median_28d_before": 9408,
+          "max_vs_median_x": 9.1
+        },
+        "ru": {
+          "on_day": 11930,
+          "max_day_minus1_plus2": 11930,
+          "max_day": "2025-05-06",
+          "median_28d_before": 1338,
+          "max_vs_median_x": 8.9
+        },
+        "de": {
+          "on_day": 4122,
+          "max_day_minus1_plus2": 4593,
+          "max_day": "2025-05-07",
+          "median_28d_before": 758,
+          "max_vs_median_x": 6.1
+        },
+        "fr": {
+          "on_day": 4577,
+          "max_day_minus1_plus2": 5000,
+          "max_day": "2025-05-07",
+          "median_28d_before": 766,
+          "max_vs_median_x": 6.5
+        },
+        "es": {
+          "on_day": 6269,
+          "max_day_minus1_plus2": 7318,
+          "max_day": "2025-05-07",
+          "median_28d_before": 856,
+          "max_vs_median_x": 8.6
+        }
+      },
+      "Delay to Nov 19": {
+        "date": "2025-11-06",
+        "en": {
+          "on_day": 46124,
+          "max_day_minus1_plus2": 74548,
+          "max_day": "2025-11-07",
+          "median_28d_before": 6583,
+          "max_vs_median_x": 11.3
+        },
+        "ru": {
+          "on_day": 3724,
+          "max_day_minus1_plus2": 8441,
+          "max_day": "2025-11-07",
+          "median_28d_before": 1022,
+          "max_vs_median_x": 8.3
+        },
+        "de": {
+          "on_day": 2248,
+          "max_day_minus1_plus2": 5940,
+          "max_day": "2025-11-07",
+          "median_28d_before": 512,
+          "max_vs_median_x": 11.6
+        },
+        "fr": {
+          "on_day": 3109,
+          "max_day_minus1_plus2": 4512,
+          "max_day": "2025-11-07",
+          "median_28d_before": 583,
+          "max_vs_median_x": 7.7
+        },
+        "es": {
+          "on_day": 2572,
+          "max_day_minus1_plus2": 4694,
+          "max_day": "2025-11-07",
+          "median_28d_before": 560,
+          "max_vs_median_x": 8.4
+        }
+      },
+      "Launch": {
+        "date": "2026-11-19",
+        "en": {
+          "on_day": 750227,
+          "max_day_minus1_plus2": 750227,
+          "max_day": "2026-11-19",
+          "median_28d_before": 21255,
+          "max_vs_median_x": 35.3
+        },
+        "ru": {
+          "on_day": 62699,
+          "max_day_minus1_plus2": 62699,
+          "max_day": "2026-11-19",
+          "median_28d_before": 2459,
+          "max_vs_median_x": 25.5
+        },
+        "de": {
+          "on_day": 73626,
+          "max_day_minus1_plus2": 73626,
+          "max_day": "2026-11-19",
+          "median_28d_before": 1548,
+          "max_vs_median_x": 47.5
+        },
+        "fr": {
+          "on_day": 39675,
+          "max_day_minus1_plus2": 39675,
+          "max_day": "2026-11-19",
+          "median_28d_before": 1237,
+          "max_vs_median_x": 32.1
+        },
+        "es": {
+          "on_day": 34240,
+          "max_day_minus1_plus2": 34240,
+          "max_day": "2026-11-19",
+          "median_28d_before": 972,
+          "max_vs_median_x": 35.2
+        }
+      }
+    },
+    "events_source": "web/lib/data/constants.ts MILESTONES",
+    "check_vs_collector": {
+      "days_compared": 600,
+      "max_abs_diff": 0
+    }
+  },
+  "e_prices": {
+    "symbols": [
+      "TTWO",
+      "QQQ",
+      "SONY",
+      "RBLX"
+    ],
+    "excluded_symbols": [
+      "EA"
+    ],
+    "base_day": "2026-07-02",
+    "last_day": "2026-11-27",
+    "trading_days": 104,
+    "launch_eve": "2026-11-18",
+    "launch_day": "2026-11-19",
+    "closes": {
+      "TTWO": {
+        "eve": 216.61,
+        "launch": 208.65,
+        "last": 230.22,
+        "base": 254.99
+      },
+      "QQQ": {
+        "eve": 659.51,
+        "launch": 645.04,
+        "last": 650.99,
+        "base": 712.6
+      },
+      "SONY": {
+        "eve": 26.67,
+        "launch": 27.2,
+        "last": 27.97,
+        "base": 20.79
+      },
+      "RBLX": {
+        "eve": 47.33,
+        "launch": 46.35,
+        "last": 57.38,
+        "base": 55.41
+      }
+    },
+    "launch_day_change_pct": {
+      "TTWO": -3.67,
+      "QQQ": -2.19,
+      "SONY": 1.99,
+      "RBLX": -2.07
+    },
+    "since_launch_change_pct": {
+      "TTWO": 6.28,
+      "QQQ": -1.29,
+      "SONY": 4.87,
+      "RBLX": 21.23
+    },
+    "window_change_pct": {
+      "TTWO": -9.71,
+      "QQQ": -8.65,
+      "SONY": 34.54,
+      "RBLX": 3.56
+    },
+    "ttwo_minus_qqq_launch_day_pp": -1.48,
+    "ttwo_minus_qqq_since_launch_pp": 7.57,
+    "ttwo_minus_qqq_window_pp": -1.06,
+    "results_marker": {
+      "title": "Take-Two Interactive Software, Inc. Reports Results for Fiscal Second Quarter 2027",
+      "date": "2026-11-09"
+    },
+    "qqq_daily_moves_4pct_or_more": [
+      {
+        "symbol": "QQQ",
+        "day": "2026-11-05",
+        "pct": -6.49
+      },
+      {
+        "symbol": "QQQ",
+        "day": "2026-11-20",
+        "pct": -5.67
+      },
+      {
+        "symbol": "QQQ",
+        "day": "2026-11-23",
+        "pct": 7.0
+      }
+    ]
+  }
+}
