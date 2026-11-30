@@ -43,7 +43,8 @@ DATA_DIR/
 ```
 
 Raw files are written to a temp name and hard-linked into place, so they are never
-overwritten or seen half-written. Days before today are gzipped by the daily `compact` job.
+overwritten or seen half-written. Days before today are gzipped by the daily `compact` job, on a background
+thread so it never holds up a poll.
 The database is disposable: `derive --rebuild` recreates it from raw.
 
 ## Notes on the sources

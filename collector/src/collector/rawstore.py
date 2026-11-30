@@ -7,7 +7,9 @@ exists, so an existing snapshot is never clobbered, and a reader never sees a ha
 file.
 
 ``compact_day`` gzips a finished day in place (``HHMMSS.json`` -> ``HHMMSS.json.gz``);
-readers accept both.
+readers accept both. Compaction runs on a background thread while derive may be reading the
+same day, so readers expect a ``.json`` to turn into its ``.json.gz`` under them: the
+``.gz`` is linked in complete before the ``.json`` is removed.
 """
 
 from __future__ import annotations
@@ -74,8 +76,14 @@ def write_raw(
 
 def read_raw(path: Path) -> RawDoc:
     opener = gzip.open if path.suffix == ".gz" else open
-    with opener(path, "rt", encoding="utf-8") as fh:
-        body = json.load(fh)
+    try:
+        with opener(path, "rt", encoding="utf-8") as fh:
+            body = json.load(fh)
+    except FileNotFoundError:
+        gz = path.with_suffix(".json.gz")
+        if path.suffix != ".json" or not gz.exists():
+            raise
+        return read_raw(gz)  # compacted since it was listed
     return RawDoc(
         fetched_at=datetime.fromisoformat(body["fetched_at"].replace("Z", "+00:00")),
         source=body["source"],
@@ -91,13 +99,15 @@ def iter_raw_paths(raw_dir: Path, source: str) -> Iterator[Path]:
     if not root.is_dir():
         return
     for day in sorted(p for p in root.iterdir() if p.is_dir() and p.name.startswith("date=")):
-        files = [
-            p
+        names = {
+            p.name
             for p in day.iterdir()
             if not p.name.startswith(".")
             and (p.name.endswith(".json") or p.name.endswith(".json.gz"))
-        ]
-        yield from sorted(files, key=lambda p: p.name)
+        }
+        # Mid-compaction a snapshot can briefly exist in both forms: list it once.
+        names -= {n for n in names if n.endswith(".json") and f"{n}.gz" in names}
+        yield from (day / n for n in sorted(names))
 
 
 def compact_day(raw_dir: Path, source: str, day: date) -> int:

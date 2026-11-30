@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import logging
-from datetime import UTC, datetime, timedelta
+import threading
+from datetime import UTC, date, datetime, timedelta
 
 import httpx
 import pytest
 
+from collector import rawstore
 from collector.config import Config
 from collector.runner import DAY, FIVE_MIN, HOUR, Job, Runner
 from collector.sources import Fetched, SourceUnavailable
@@ -152,3 +154,63 @@ def test_wikipedia_cadence_is_configurable(tmp_path):
     assert (wiki_job.period_s, wiki_job.offset_s) == (DAY, 6 * HOUR)  # the old daily 06:00
     with pytest.raises(ValueError, match="WIKI_EVERY_HOURS"):
         Config.from_env({"DATA_DIR": str(tmp_path), "WIKI_EVERY_HOURS": "5"})
+
+
+def test_compaction_runs_off_the_loop_and_does_not_delay_the_next_poll(
+    cfg: Config, monkeypatch: pytest.MonkeyPatch, caplog
+):
+    """The nightly 00:10 gap: compaction used to run inline after the 00:10 poll, and a
+    day of full-page Twitch files took minutes, so the 00:15 poll was missed."""
+    release, started = threading.Event(), threading.Event()
+    seen: list[date] = []
+
+    def slow_compact(raw_dir, today):
+        seen.append(today)
+        started.set()
+        release.wait(10)
+        return 288
+
+    monkeypatch.setattr(rawstore, "compact_before", slow_compact)
+    tw = OkSource("twitch")
+    runner, clock, _ = make(cfg, [tw], datetime(2026, 11, 23, 0, 10, tzinfo=UTC))
+    with caplog.at_level(logging.INFO, logger="collector"):
+        assert runner.run_due(runner.clock(), all_jobs=True) == ["twitch", "compact"]
+        assert started.wait(5)
+        # compaction is still going; the loop carries on with the 00:15 poll on time
+        clock.now = datetime(2026, 11, 23, 0, 15, tzinfo=UTC)
+        assert runner.run_due(runner.clock()) == ["twitch"]
+        # a second compact slot while the first still runs does not start another
+        assert "not started again" in runner._compact_job(runner.clock())
+        assert not runner.wait_for_background(timeout=0.01)
+        release.set()
+        assert runner.wait_for_background(timeout=5)
+    assert [c.strftime("%H:%M") for c in tw.calls] == ["00:10", "00:15"]
+    assert seen == [date(2026, 11, 23)]
+    assert any("compact ok" in r.message and "background" in r.message for r in caplog.records)
+    assert any("compact done" in r.message and "288" in r.message for r in caplog.records)
+
+
+def test_background_compaction_gzips_earlier_days(cfg: Config):
+    yesterday = datetime(2026, 11, 22, 23, 55, tzinfo=UTC)
+    rawstore.write_raw(cfg.raw_dir, "steam", yesterday, {}, {"apps": {}})
+    runner, _, _ = make(cfg, [OkSource("steam")], datetime(2026, 11, 23, 0, 10, tzinfo=UTC))
+    runner.run_due(runner.clock(), all_jobs=True)
+    assert runner.wait_for_background(timeout=5)
+    day = cfg.raw_dir / "steam" / "date=2026-11-22"
+    assert [p.name for p in day.iterdir()] == ["235500.json.gz"]
+    today = cfg.raw_dir / "steam" / "date=2026-11-23"
+    assert [p.name for p in today.iterdir()] == ["001000.json"]  # today is left alone
+
+
+def test_compaction_failure_is_logged_not_raised(
+    cfg: Config, monkeypatch: pytest.MonkeyPatch, caplog
+):
+    def boom(raw_dir, today):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(rawstore, "compact_before", boom)
+    runner, _, _ = make(cfg, [], datetime(2026, 11, 23, 0, 10, tzinfo=UTC))
+    with caplog.at_level(logging.INFO, logger="collector"):
+        runner.run_due(runner.clock(), all_jobs=True)
+        assert runner.wait_for_background(timeout=5)
+    assert any("compact FAILED" in r.message for r in caplog.records)
