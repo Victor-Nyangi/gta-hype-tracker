@@ -212,9 +212,14 @@ Roblox as context.
 | Roblox | -2.07% | +21.23% | +3.56% |
 
 Take-Two lagged QQQ by 1.48 percentage points on launch day, then led it by 7.57 points
-from the launch-eve close to 27 Nov. Over the whole window it trailed by 1.06 points. Take-Two
-closed at 216.61 on 18 Nov, 208.65 on 19 Nov and 230.22 on 27 Nov. The game unlocked at
-05:00 UTC on the 19th, before that day's US open, so 18 Nov is the last close before it.
+from the launch-eve close to 27 Nov. Over the whole window it trailed by 1.06 points.
+Take-Two closed at 216.61 on 18 Nov, 208.65 on 19 Nov and 230.22 on 27 Nov. The game
+unlocked at 05:00 UTC on the 19th, before that day's US open, so 18 Nov is the last close before it.
+
+Launch week fell in a broad tech sell-off: the Nasdaq-100 lost about 5.6% on 20 Nov
+([StockAnalysis](https://stockanalysis.com/news/nasdaq-100-ends-just-short-of-bear-market/)),
+and QQQ closed -5.67% that day. So Take-Two's +6.28% against QQQ's -1.29%, from the 18 Nov
+close to 27 Nov, came while the market was falling.
 
 The dotted line is Take-Two's fiscal Q2 2027 results (9 Nov 2026, from the curated
 `official_figures.json`). The trailers and delays are all before 2 Jul 2026 and outside
@@ -250,8 +255,8 @@ around one product launch cannot separate them.*
   had a median of 15 views a day, and several editions have no views under their current
   title until December 2023: earlier interest went to other titles (or a redirect) and is
   not counted. The 2022 "VI confirmed" line is therefore not comparable with the rest.
-- **Share prices are unadjusted** daily closes from one provider, with no second source.
-  QQQ moved -6.49% on 5 Nov, -5.67% on 20 Nov and +7.0% on 23 Nov; those are large one-day
-  moves for a Nasdaq-100 fund and have not been checked against another source. The
-  since-launch figures use the 18 and 27 Nov closes, so the 20 and 23 Nov closes affect
-  only the chart.
+- **Share prices are unadjusted** daily closes from Alpha Vantage.
+  QQQ's large moves in the window (-5.67% on 20 Nov, +7.0% on 23 Nov) were checked against
+  [StockAnalysis](https://stockanalysis.com/etf/qqq/history/) and
+  [StockTitan](https://www.stocktitan.net/articles/stock-market-today-live-november-20-2026),
+  and are real.
