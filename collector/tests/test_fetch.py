@@ -64,7 +64,7 @@ def test_twitch_fetch_pages_and_caches_game_id(cfg: Config):
     with make_client(cfg, httpx.MockTransport(rec)) as client:
         f = src.fetch(client, NOW)
     g6 = f.payload["games"]["gta6"]
-    assert g6["game_id"] == "123456789" and len(g6["pages"]) == 2 and g6["truncated"] is False
+    assert g6["game_id"] == "123456789" and g6["page_count"] == 2 and g6["truncated"] is False
     assert "gta6 " in f.summary and "20 streams" in f.summary
     assert json.loads((cfg.cache_dir / "twitch_games.json").read_text())["gta6"] == "123456789"
     # a new process reuses the cache instead of calling /games again

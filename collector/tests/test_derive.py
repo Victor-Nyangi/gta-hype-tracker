@@ -84,7 +84,10 @@ def populated(cfg: Config, monkeypatch: pytest.MonkeyPatch) -> Config:
         datetime(2026, 11, 20, 8, 40, tzinfo=UTC) + timedelta(minutes=5 * i) for i in range(5)
     ]
     for i, ts in enumerate(times):
-        rawstore.write_raw(raw, "twitch", ts, {}, _twitch_payload(1 + i / 10))
+        payload = _twitch_payload(1 + i / 10)
+        if i % 2:  # mixed history: full pages (format 1) and slim (format 2) files
+            payload = twitch.slim_payload(payload["games"])
+        rawstore.write_raw(raw, "twitch", ts, {}, payload)
     # Steam: every 5 min for the last 30 hours.
     for i in range(30 * 12):
         rawstore.write_raw(raw, "steam", NOW - timedelta(minutes=5 * i), {}, _steam_payload(i))
@@ -363,3 +366,32 @@ def test_schema_additions_are_optional_and_old_payloads_still_validate(populated
         del body["wikipedia"][k]
     assert body["schema_version"] == 1
     Signals.model_validate(body)
+
+
+def test_rebuild_gives_identical_rows_for_old_and_slim_files(cfg: Config):
+    """The same observation stored full (format 1) and slim (format 2), plus a slim one
+    whose tail is bucketed, all load into the same rows."""
+    full = _twitch_payload(1.0)
+    stamps = [datetime(2026, 11, 20, 6, 0, tzinfo=UTC) + timedelta(minutes=5 * i) for i in range(3)]
+    payloads = [full, twitch.slim_payload(full["games"]), twitch.slim_payload(full["games"], 10)]
+    for ts, payload in zip(stamps, payloads, strict=True):
+        rawstore.write_raw(cfg.raw_dir, "twitch", ts, {}, payload)
+    rawstore.compact_day(cfg.raw_dir, "twitch", stamps[0].date())
+    derive(cfg, now=NOW, rebuild=True)
+    con = duckdb.connect(str(cfg.db_path), read_only=True)
+    try:
+        snaps = con.execute(
+            "SELECT fetched_at, * EXCLUDE (fetched_at) FROM twitch_snapshots ORDER BY ALL"
+        ).fetchall()
+        langs = con.execute(
+            "SELECT fetched_at, * EXCLUDE (fetched_at) FROM twitch_by_language ORDER BY ALL"
+        ).fetchall()
+    finally:
+        con.close()
+    by_time: dict[datetime, list] = {}
+    for row in snaps + langs:
+        by_time.setdefault(row[0], []).append(row[1:])
+    assert len(by_time) == 3
+    first, *rest = by_time.values()
+    assert all(r == first for r in rest)
+    assert len(first) == 2 + len(twitch.parse(full)[0].by_language) + 1

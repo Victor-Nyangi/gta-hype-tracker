@@ -19,6 +19,21 @@ Rate limits: the app-token bucket is 800 points a minute and every request costs
 Each response carries ``Ratelimit-Remaining`` and ``Ratelimit-Reset`` (epoch seconds);
 before the next request, if fewer than ``RATELIMIT_FLOOR`` points remain we sleep until
 the reset. A 429 waits the same way and retries the same cursor.
+
+Stored payload. A launch-week poll is ~600 pages and ~58k streams, and storing every page
+verbatim cost ~0.7 GB a day even gzipped, while derive only ever uses the totals, the
+per-language figures and the top streams. So a poll is stored slim (``format: 2``):
+
+- ``streams``: the top ``TOP_N`` streams by viewers, each with only ``id``,
+  ``user_login``, ``language`` and ``viewer_count``;
+- ``tail``: every stream below them, as ``{language: {viewers, streams}}`` buckets;
+- the poll's paging and truncation facts: ``page_count``, ``rows`` (stream rows served,
+  before de-duplication), ``truncated``, ``truncated_reason``, ``elapsed_s``.
+
+Streams are de-duplicated by id (keeping the higher reading) before they are ranked and
+bucketed, exactly as the full-page parser does, so totals and per-language figures are
+exact. Older raw files hold the full pages (``format`` absent, i.e. 1); ``parse`` reads
+both and gives identical aggregates for the same observations.
 """
 
 from __future__ import annotations
@@ -26,7 +41,7 @@ from __future__ import annotations
 import json
 import logging
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -55,6 +70,13 @@ MAX_RATELIMIT_WAIT_S = 65.0
 # transport errors are retried once.
 MAX_ATTEMPTS = 4
 
+# Stored payload format (see the module docstring). 1 = every Helix page verbatim.
+FORMAT = 2
+# Streams kept individually in a slim payload; the rest are per-language buckets.
+TOP_N = 1000
+# Streams a snapshot lists by name; a slim payload must keep at least this many.
+TOP_STREAMS = 10
+
 
 class RateLimited(Exception):
     """The bucket would not refill before the poll's deadline."""
@@ -76,6 +98,17 @@ class HelixStream(BaseModel):
     viewer_count: int
     language: str = ""
     started_at: str = ""
+
+
+class SlimStream(BaseModel):
+    """One stream as a slim (format 2) payload stores it."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    id: str
+    user_login: str
+    language: str = ""
+    viewer_count: int
 
 
 class HelixStreamsPage(BaseModel):
@@ -140,45 +173,132 @@ class StreamPages:
     reason: str | None  # page_cap | time_budget | rate_limit | error | None
 
 
-def parse_streams_pages(
-    game_key: str, game_id: str, game_name: str, pages: list[dict[str, Any]], truncated: bool
-) -> TwitchGameSnapshot:
-    """Aggregate raw /streams pages. Streams are de-duplicated by id: the ranking shifts
-    while we page, so the same stream can appear on two pages."""
-    seen: dict[str, HelixStream] = {}
+def dedupe_streams(pages: list[dict[str, Any]]) -> tuple[list[SlimStream], int]:
+    """Every distinct stream on raw /streams pages, ranked by viewers, plus the number of
+    stream rows served. Streams are de-duplicated by id, keeping the higher reading: the
+    ranking shifts while we page, so the same stream can appear on two pages."""
+    seen: dict[str, SlimStream] = {}
+    rows = 0
     for raw in pages:
-        for s in HelixStreamsPage.model_validate(raw).data:
-            if s.id not in seen or s.viewer_count > seen[s.id].viewer_count:
-                seen[s.id] = s
-    streams = sorted(seen.values(), key=lambda s: (-s.viewer_count, s.user_login))
+        for h in HelixStreamsPage.model_validate(raw).data:
+            rows += 1
+            if h.id not in seen or h.viewer_count > seen[h.id].viewer_count:
+                seen[h.id] = SlimStream(
+                    id=h.id,
+                    user_login=h.user_login,
+                    language=h.language,
+                    viewer_count=h.viewer_count,
+                )
+    return _ranked(seen.values()), rows
 
+
+def _ranked(streams: Iterable[SlimStream]) -> list[SlimStream]:
+    return sorted(streams, key=lambda s: (-s.viewer_count, s.user_login, s.id))
+
+
+def _snapshot(
+    game_key: str,
+    game_id: str,
+    game_name: str,
+    streams: list[SlimStream],
+    tail: dict[str, LanguageCount],
+    pages: int,
+    truncated: bool,
+) -> TwitchGameSnapshot:
+    """Aggregate ranked distinct streams, plus pre-bucketed ones below them."""
     by_lang: dict[str, list[int]] = {}
     for s in streams:
         acc = by_lang.setdefault(s.language or "other", [0, 0])
         acc[0] += s.viewer_count
         acc[1] += 1
-
+    for lang, c in tail.items():
+        acc = by_lang.setdefault(lang or "other", [0, 0])
+        acc[0] += c.viewers
+        acc[1] += c.streams
     return TwitchGameSnapshot(
         game_key=game_key,
         game_id=game_id,
         game_name=game_name,
-        total_viewers=sum(s.viewer_count for s in streams),
-        stream_count=len(streams),
-        pages=len(pages),
+        total_viewers=sum(v[0] for v in by_lang.values()),
+        stream_count=sum(v[1] for v in by_lang.values()),
+        pages=pages,
         truncated=truncated,
         by_language={
             k: LanguageCount(viewers=v[0], streams=v[1])
-            for k, v in sorted(by_lang.items(), key=lambda kv: -kv[1][0])
+            for k, v in sorted(by_lang.items(), key=lambda kv: (-kv[1][0], kv[0]))
         },
-        top_streams=[TopStream(s.user_login, s.viewer_count, s.language) for s in streams[:10]],
+        top_streams=[
+            TopStream(s.user_login, s.viewer_count, s.language) for s in streams[:TOP_STREAMS]
+        ],
+    )
+
+
+def parse_streams_pages(
+    game_key: str, game_id: str, game_name: str, pages: list[dict[str, Any]], truncated: bool
+) -> TwitchGameSnapshot:
+    """Aggregate raw /streams pages (a format 1 payload)."""
+    streams, _ = dedupe_streams(pages)
+    return _snapshot(game_key, game_id, game_name, streams, {}, len(pages), truncated)
+
+
+def slim_game(game: dict[str, Any], top_n: int = TOP_N) -> dict[str, Any]:
+    """One game of a format 1 payload (``pages`` = raw Helix pages) as format 2."""
+    streams, rows = dedupe_streams(game.get("pages", []))
+    tail: dict[str, list[int]] = {}
+    for s in streams[top_n:]:
+        acc = tail.setdefault(s.language, [0, 0])
+        acc[0] += s.viewer_count
+        acc[1] += 1
+    out = {k: v for k, v in game.items() if k != "pages"}
+    out.update(
+        page_count=len(game.get("pages", [])),
+        rows=rows,
+        streams=[s.model_dump() for s in streams[:top_n]],
+        tail={
+            k: {"viewers": v[0], "streams": v[1]}
+            for k, v in sorted(tail.items(), key=lambda kv: (-kv[1][0], kv[0]))
+        },
+    )
+    return out
+
+
+def slim_payload(games: dict[str, dict[str, Any]], top_n: int = TOP_N) -> dict[str, Any]:
+    """A format 1 ``games`` mapping as the format 2 payload that is stored."""
+    if top_n < TOP_STREAMS:
+        raise ValueError(f"top_n must keep at least the top {TOP_STREAMS} streams")
+    return {
+        "format": FORMAT,
+        "top_n": top_n,
+        "games": {k: slim_game(g, top_n) for k, g in games.items()},
+    }
+
+
+def _parse_slim_game(key: str, game: dict[str, Any]) -> TwitchGameSnapshot:
+    streams = _ranked(SlimStream.model_validate(s) for s in game.get("streams", []))
+    tail = {
+        lang: LanguageCount(viewers=int(c["viewers"]), streams=int(c["streams"]))
+        for lang, c in (game.get("tail") or {}).items()
+    }
+    return _snapshot(
+        key,
+        str(game["game_id"]),
+        game.get("game_name", ""),
+        streams,
+        tail,
+        int(game.get("page_count", 0)),
+        bool(game.get("truncated", False)),
     )
 
 
 def parse(payload: dict[str, Any]) -> list[TwitchGameSnapshot]:
-    """Parse a stored twitch snapshot payload into one record per sampled game."""
-    out = []
-    for key, game in payload.get("games", {}).items():
-        out.append(
+    """Parse a stored twitch snapshot payload into one record per sampled game.
+
+    Format 1 (no ``format`` key) holds every Helix page; format 2 is the slim encoding.
+    Both give the same snapshot for the same observations."""
+    fmt = payload.get("format", 1)
+    games = payload.get("games", {})
+    if fmt == 1:
+        return [
             parse_streams_pages(
                 key,
                 str(game["game_id"]),
@@ -186,8 +306,11 @@ def parse(payload: dict[str, Any]) -> list[TwitchGameSnapshot]:
                 game.get("pages", []),
                 bool(game.get("truncated", False)),
             )
-        )
-    return out
+            for key, game in games.items()
+        ]
+    if fmt == 2:
+        return [_parse_slim_game(key, game) for key, game in games.items()]
+    raise ValueError(f"unknown twitch payload format {fmt!r}")
 
 
 def parse_game_id(body: dict[str, Any], name: str) -> str | None:
@@ -412,8 +535,9 @@ class TwitchSource:
                 "truncated_reason": res.reason,
                 "elapsed_s": round(self.clock() - t0, 1),
             }
-        games = {"gta6": games["gta6"], "gtav": games["gtav"]}
-        snaps = {s.game_key: s for s in parse({"games": games})}
+        payload = slim_payload({"gta6": games["gta6"], "gtav": games["gtav"]})
+        games = payload["games"]
+        snaps = {s.game_key: s for s in parse(payload)}
         g6 = snaps["gta6"]
         why = f", truncated: {games['gta6']['truncated_reason']}" if g6.truncated else ""
         return Fetched(
@@ -424,7 +548,7 @@ class TwitchSource:
                 "max_pages": self.cfg.twitch_max_pages,
                 "time_budget_s": self.cfg.twitch_time_budget_s,
             },
-            payload={"games": games},
+            payload=payload,
             summary=(
                 f"gta6 {g6.total_viewers} viewers / {g6.stream_count} streams "
                 f"({g6.pages} pages in {games['gta6']['elapsed_s']}s{why}); "
