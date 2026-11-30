@@ -62,6 +62,7 @@ def main(argv: list[str] | None = None) -> int:
     elif args.cmd == "once":
         runner = Runner(cfg)
         runner.run_due(runner.clock(), all_jobs=True)
+        runner.wait_for_background()
     elif args.cmd == "derive":
         res = derive(cfg, rebuild=args.rebuild)
         log.info("derive ok: ingested %s -> %s", res.ingested or "nothing new", res.signals_path)

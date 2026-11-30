@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import gzip
 from datetime import UTC, date, datetime
 
 import pytest
@@ -46,3 +47,18 @@ def test_iter_order_and_compaction(tmp_path):
     assert [p.name for p in paths] == ["230000.json.gz", "010000.json", "120000.json"]
     assert [rawstore.read_raw(p).payload["h"] for p in paths] == [23, 1, 12]
     assert list(rawstore.iter_raw_paths(tmp_path, "missing")) == []
+
+
+def test_readers_survive_a_concurrent_compaction(tmp_path):
+    ts = datetime(2026, 11, 22, 23, 55, tzinfo=UTC)
+    plain = rawstore.write_raw(tmp_path, "twitch", ts, {}, {"n": 1})
+    assert plain is not None
+    gz = plain.with_suffix(".json.gz")
+    # between compact_day's link and unlink, both forms exist: listed once, as the .gz
+    gz.write_bytes(gzip.compress(plain.read_bytes()))
+    assert list(rawstore.iter_raw_paths(tmp_path, "twitch")) == [gz]
+    # a .json listed just before it was compacted away is read from its .gz
+    plain.unlink()
+    assert rawstore.read_raw(plain).payload == {"n": 1}
+    with pytest.raises(FileNotFoundError):
+        rawstore.read_raw(plain.with_name("000000.json"))

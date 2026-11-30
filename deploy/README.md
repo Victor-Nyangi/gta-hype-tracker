@@ -110,7 +110,9 @@ payload: top 1,000 streams plus per-language buckets), a launch-week poll of ~58
 is ~160 KB, about 10 MB a day once compacted. Before it, every Helix page was stored
 verbatim: ~25 MB a poll, ~0.7 GB a day even gzipped. The daily `compact` job gzips each
 finished day's raw files (roughly a 5-10x saving), and derive reads both forms and both
-formats. Check with:
+formats. Compaction runs on a background thread at 00:10 UTC, so it no longer delays the
+next poll (it used to, which was the nightly ~00:10 gap); it logs `compact ok ...: started
+in the background` and, when finished, `compact done in Ns: gzipped N raw files`. Check with:
 
 ```sh
 docker run --rm -v gta-hype-tracker_gta-data:/data alpine du -sh /data/raw/*

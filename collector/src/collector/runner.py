@@ -17,7 +17,8 @@ Schedule (UTC, aligned to the wall clock, no jitter):
   daily         prices           (PRICES_AT_HOUR_UTC:PRICES_AT_MINUTE_UTC, 22:30 by default,
                                   after the US close), then derive. 4 Alpha Vantage requests a
                                   run, against a free limit of 25 a day.
-  daily         compact          (00:10, gzips yesterday's raw partitions)
+  daily         compact          (00:10, gzips yesterday's raw partitions on a background
+                                  thread, so a long compaction never delays the next poll)
 
 Every job also runs once at startup, so a fresh deploy (or a restart after downtime) has
 current data without waiting for the next slot, except prices, which runs at startup only
@@ -29,10 +30,11 @@ from __future__ import annotations
 
 import logging
 import signal
+import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 import httpx
 
@@ -109,6 +111,7 @@ class Runner:
         self.derive_fn = derive_fn
         self.stopping = False
         self._skip_logged: set[str] = set()
+        self._compact_thread: threading.Thread | None = None
         self.jobs = self._build_jobs(sources if sources is not None else build_sources(cfg))
 
     # jobs
@@ -166,8 +169,38 @@ class Runner:
         return next(rawstore.iter_raw_paths(self.cfg.raw_dir, source), None) is not None
 
     def _compact_job(self, now: datetime) -> str:
-        n = rawstore.compact_before(self.cfg.raw_dir, now.date())
-        return f"gzipped {n} raw files from earlier days"
+        # Off the loop: gzipping a day of full-page Twitch polls took minutes, and running it
+        # inline pushed the next 5-minute poll back (the nightly ~00:10 gap). It only touches
+        # finished days, which nothing writes to any more, and derive reads both forms.
+        if self._compact_thread is not None and self._compact_thread.is_alive():
+            return "previous compaction still running; not started again"
+        today = now.date()
+        self._compact_thread = threading.Thread(
+            target=self._compact, args=(today,), name="compact", daemon=True
+        )
+        self._compact_thread.start()
+        return f"started in the background for days before {today}"
+
+    def _compact(self, today: date) -> None:
+        t0 = time.monotonic()
+        try:
+            n = rawstore.compact_before(self.cfg.raw_dir, today)
+        except Exception as e:
+            log.error("compact FAILED in %.1fs: %s", time.monotonic() - t0, describe_error(e))
+            return
+        log.info(
+            "compact done in %.1fs: gzipped %d raw files from earlier days",
+            time.monotonic() - t0,
+            n,
+        )
+
+    def wait_for_background(self, timeout: float | None = None) -> bool:
+        """Wait for a running compaction. Returns False if it is still running."""
+        t = self._compact_thread
+        if t is None:
+            return True
+        t.join(timeout)
+        return not t.is_alive()
 
     def _derive(self, now: datetime) -> None:
         t0 = time.monotonic()
@@ -255,6 +288,9 @@ class Runner:
                 break
             self.run_due(self.clock())
             cycles += 1
+        if not self.wait_for_background(timeout=5.0):
+            # Safe to cut short: a file is only replaced by its .gz once that is complete.
+            log.warning("compaction still running at shutdown; the next run finishes it")
         log.info("collector stopped")
 
 
