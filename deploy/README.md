@@ -105,13 +105,27 @@ docker compose -f deploy/compose.yml exec -e COLLECTOR_SOURCES=prices collector 
 
 ## Disk
 
-Twitch is the only large source: a launch-week snapshot of ~90 pages is a few MB, every
-5 minutes. The daily `compact` job gzips each finished day's raw files (roughly a 10x
-saving), and derive reads both forms. Check with:
+Twitch is the only large source. Since the slim format (`format: 2` in each Twitch
+payload: top 1,000 streams plus per-language buckets), a launch-week poll of ~58k streams
+is ~160 KB, about 10 MB a day once compacted. Before it, every Helix page was stored
+verbatim: ~25 MB a poll, ~0.7 GB a day even gzipped. The daily `compact` job gzips each
+finished day's raw files (roughly a 5-10x saving), and derive reads both forms and both
+formats. Check with:
 
 ```sh
 docker run --rm -v gta-hype-tracker_gta-data:/data alpine du -sh /data/raw/*
+# per day, to see where the full-page days end:
+docker run --rm -v gta-hype-tracker_gta-data:/data alpine sh -c 'du -sh /data/raw/twitch/date=*'
+df -h /var/lib/docker
 ```
+
+Old full-page Twitch files are not rewritten or deleted by anything. They are what
+`derive --rebuild` rebuilds the pre-change history from, so once you have exported them
+(the `tar` below) and checked the archive, you can prune them on the box by hand if the disk
+needs it, e.g. one day at a time with
+`rm -r /data/raw/twitch/date=YYYY-MM-DD` inside the same `alpine` mount. After pruning,
+do not run `derive --rebuild` (it would drop those days from the database); the incremental
+derive keeps what it already loaded.
 
 Raw snapshots are the only irreplaceable part (the APIs only return current values). To copy
 them off the box:

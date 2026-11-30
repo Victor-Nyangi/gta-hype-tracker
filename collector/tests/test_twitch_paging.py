@@ -137,8 +137,11 @@ def test_counts_every_stream_across_hundreds_of_pages(tmp_path):
     helix = FakeHelix(t, gta6_streams=34_567)
     f = _run(_cfg(tmp_path), helix, t)
     g6 = f.payload["games"]["gta6"]
-    assert len(g6["pages"]) == 346
+    assert g6["page_count"] == 346
     assert g6["truncated"] is False and g6["truncated_reason"] is None
+    # stored slim: the top streams by name, the rest as per-language buckets
+    assert f.payload["format"] == 2 and len(g6["streams"]) == 1000
+    assert sum(c["streams"] for c in g6["tail"].values()) == 34_567 - 1000
     assert "34567 streams" in f.summary and "truncated" not in f.summary
     assert f"gta6 {_expected_viewers(34_567)} viewers" in f.summary
     assert f.payload["games"]["gtav"]["truncated"] is False
@@ -151,7 +154,7 @@ def test_waits_for_reset_when_bucket_runs_low_and_still_counts_everything(tmp_pa
     helix = FakeHelix(t, gta6_streams=50_000, bucket=200, refill_every=60.0)
     f = _run(_cfg(tmp_path), helix, t)
     g6 = f.payload["games"]["gta6"]
-    assert g6["truncated"] is False and len(g6["pages"]) == 500
+    assert g6["truncated"] is False and g6["page_count"] == 500
     assert "50000 streams" in f.summary
     assert 429 not in helix.statuses  # paced by the headers, never hit the wall
     assert len(t.slept) == 2
@@ -169,7 +172,7 @@ def test_429_waits_and_retries_the_same_cursor(tmp_path):
     after = [c.url.params.get("after") for c in helix.calls]
     assert after[4] == after[5]  # the 429'd request was repeated, not skipped
     g6 = f.payload["games"]["gta6"]
-    assert g6["truncated"] is False and len(g6["pages"]) == 10
+    assert g6["truncated"] is False and g6["page_count"] == 10
     assert "1000 streams" in f.summary
     assert t.slept and t.slept[0] <= 60.5
 
@@ -181,7 +184,7 @@ def test_time_budget_stops_paging_and_marks_truncated(tmp_path):
     g6 = f.payload["games"]["gta6"]
     assert g6["truncated"] is True and g6["truncated_reason"] == "time_budget"
     assert f.payload["games"]["gtav"]["truncated"] is False  # fetched first, complete
-    assert 20 <= len(g6["pages"]) <= 30
+    assert 20 <= g6["page_count"] <= 30
     assert "truncated: time_budget" in f.summary
 
 
@@ -192,7 +195,7 @@ def test_rate_limit_past_the_budget_truncates_instead_of_sleeping(tmp_path):
     g6 = f.payload["games"]["gta6"]
     assert g6["truncated"] is True and g6["truncated_reason"] == "rate_limit"
     assert t.slept == []  # the reset was further away than the budget allowed
-    assert len(g6["pages"]) == 50 - 3 - RATELIMIT_FLOOR + 1  # gtav took 3 points
+    assert g6["page_count"] == 50 - 3 - RATELIMIT_FLOOR + 1  # gtav took 3 points
 
 
 def test_page_cap_is_a_safety_net_and_is_reported(tmp_path):
@@ -200,7 +203,7 @@ def test_page_cap_is_a_safety_net_and_is_reported(tmp_path):
     helix = FakeHelix(t, gta6_streams=50_000)
     f = _run(_cfg(tmp_path, TWITCH_MAX_PAGES="200"), helix, t)
     g6 = f.payload["games"]["gta6"]
-    assert len(g6["pages"]) == 200
+    assert g6["page_count"] == 200
     assert g6["truncated"] is True and g6["truncated_reason"] == "page_cap"
 
 
@@ -217,7 +220,7 @@ def test_a_failing_later_page_keeps_what_was_counted(tmp_path, caplog):
     f = _run(_cfg(tmp_path), helix, t)
     g6 = f.payload["games"]["gta6"]
     assert g6["truncated"] is True and g6["truncated_reason"] == "error"
-    assert len(g6["pages"]) == 6
+    assert g6["page_count"] == 6
     assert helix.statuses.count(503) == 2  # retried once
     assert not any("?" in r.getMessage() for r in caplog.records)  # no query strings
 

@@ -58,6 +58,14 @@ The database is disposable: `derive --rebuild` recreates it from raw.
   `TWITCH_MAX_PAGES` (default 1000 pages, 100k streams), the poll's time budget
   `TWITCH_TIME_BUDGET_S` (default 210 s, so it ends inside its 5-minute slot), a rate limit
   that would not reset inside that budget, or a page that still fails after one retry.
+- **Stored slim**: a poll's raw payload (`format: 2`) keeps the top 1,000 streams by
+  viewers with only `id`, `user_login`, `language` and `viewer_count`, and every stream
+  below them as per-language `{viewers, streams}` buckets in `tail`, plus the poll's
+  `page_count`, `rows` (stream rows served), `truncated`, `truncated_reason` and
+  `elapsed_s`. Streams are de-duplicated by id before ranking and bucketing, so totals and
+  per-language figures are exact. That is ~10 MB a day gzipped for a 58k-stream category,
+  against ~1.5 GB for every page verbatim. Files from before the change (no `format`, every
+  Helix page) still parse to the same aggregates, so `derive --rebuild` reads both.
 - **Hours watched** is an estimate: the trapezoid integral of total viewers between
   snapshots, ignoring gaps longer than 15 minutes, since `tracking_since`.
 - **YouTube ids** default to Rockstar's uploads `QdBZY2fkU-0` (Trailer 1) and `VQRLujxTm3c`
