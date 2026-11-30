@@ -1,0 +1,30 @@
+[project]
+name = "gta-launch-week-analysis"
+version = "0.1.0"
+description = "GTA VI launch-week analysis: frozen collector data -> charts and numbers.json"
+requires-python = ">=3.13,<3.14"
+license = "MIT"
+dependencies = [
+    "duckdb>=1.1",
+    "matplotlib>=3.9",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.7",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
